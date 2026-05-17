@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unidad III. Tema 3: Trastorno Obsesivo Compulsivo</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(#00001f);
+  min-height: 100vh; padding: 20px; color: #333;
+}
+.container { max-width: 700px; margin: 0 auto; }
+.header { text-align: center; color: #fff; padding: 30px 20px; }
+.header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+.header .meta { font-size: 14px; opacity: 0.9; }
+.progress-bar { background: rgba(255,255,255,0.3); border-radius: 10px; height: 8px; margin: 20px 0; overflow: hidden; }
+.progress-fill { background: #fff; height: 100%; width: 0%; transition: width 0.4s ease; border-radius: 10px; }
+.question { background: #fff; border-radius: 16px; padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); display: none; }
+.question.active { display: block; }
+.q-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 13px; color: #888; }
+.q-number { font-weight: 600; color: #667eea; }
+.q-text { font-size: 18px; font-weight: 600; line-height: 1.5; margin-bottom: 25px; color: #222; }
+.options { display: flex; flex-direction: column; gap: 12px; }
+.option-wrapper { display: flex; flex-direction: column; }
+.option {
+  display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px;
+  border: 2px solid #e8e8e8; border-radius: 12px; background: #fafafa;
+  cursor: pointer; transition: all 0.2s; text-align: left; font-size: 15px; width: 100%;
+}
+[dir="rtl"] .option { text-align: right; flex-direction: row-reverse; }
+.option:hover:not(.disabled) { border-color: #667eea; background: #f5f3ff; }
+.option.selected { border-color: #667eea; background: #ede9fe; }
+.option.correct { border-color: #22c55e; background: #dcfce7; }
+.option.incorrect { border-color: #ef4444; background: #fee2e2; }
+.option.disabled { cursor: default; }
+.option.show-correct { border-color: #22c55e; background: #dcfce7; }
+.opt-label {
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50%; background: #e8e8e8;
+  font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.option.selected .opt-label { background: #667eea; color: #fff; }
+.option.correct .opt-label { background: #22c55e; color: #fff; }
+.option.incorrect .opt-label { background: #ef4444; color: #fff; }
+.option.show-correct .opt-label { background: #22c55e; color: #fff; }
+.opt-text { padding-top: 5px; line-height: 1.5; }
+
+/* Individual option feedback */
+.option-feedback {
+  margin: 8px 0 4px 46px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+[dir="rtl"] .option-feedback { margin-left: 0; margin-right: 46px; }
+.option-feedback.correct-feedback {
+  background: #dcfce7;
+  border-left: 3px solid #22c55e;
+}
+.option-feedback.incorrect-feedback {
+  background: #fef3f2;
+  border-left: 3px solid #fca5a5;
+}
+[dir="rtl"] .option-feedback.correct-feedback,
+[dir="rtl"] .option-feedback.incorrect-feedback {
+  border-left: none;
+  border-right: 3px solid;
+}
+[dir="rtl"] .option-feedback.correct-feedback { border-right-color: #22c55e; }
+[dir="rtl"] .option-feedback.incorrect-feedback { border-right-color: #fca5a5; }
+.feedback-status {
+  font-weight: 600;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.feedback-status.correct { color: #166534; }
+.feedback-status.incorrect { color: #991b1b; }
+.feedback-rationale { color: #444; }
+
+/* Hint box */
+.hint-box {
+  margin: 12px 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+}
+.hint-toggle {
+  width: 100%;
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #92400e;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hint-toggle:hover { background: #fef3c7; }
+.hint-content {
+  padding: 0 16px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s, padding 0.3s;
+  font-size: 14px;
+  color: #78350f;
+  line-height: 1.5;
+}
+.hint-box.show .hint-content {
+  padding: 0 16px 12px;
+  max-height: 200px;
+}
+
+.next-btn {
+  margin-top: 20px; width: 100%; padding: 14px;
+  background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border: none;
+  border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,0.4); }
+.hidden { display: none !important; }
+.results { background: #fff; border-radius: 16px; padding: 40px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.15); display: none; }
+.results.active { display: block; }
+.results h2 { font-size: 28px; margin-bottom: 10px; color: #333; }
+.results .score { font-size: 64px; font-weight: 700; color: #667eea; margin: 20px 0; }
+.results .score-text { font-size: 18px; color: #666; margin-bottom: 30px; }
+.restart-btn {
+  padding: 14px 40px; background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+
+/* Math CSS */
+.math, .math-block { font-family: "Cambria Math", "Times New Roman", Times, serif; font-style: italic; }
+.math-block { display: block; text-align: center; margin: 10px 0; font-size: 110%; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.9em; }
+.frac-num { border-bottom: 1px solid currentColor; padding: 0 4px 2px; line-height: 1.2; }
+.frac-den { padding: 2px 4px 0; line-height: 1.2; }
+.sqrt { white-space: nowrap; }
+.sqrt-content { border-top: 1px solid currentColor; padding: 0 3px; margin-left: 2px; }
+sup, sub { font-size: 0.75em; }
+sup { vertical-align: super; }
+sub { vertical-align: sub; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Unidad III. Tema 3: Trastorno Obsesivo Compulsivo</h1>
+    <div class="meta">20 preguntas</div>
+    <div class="progress-bar"><div class="progress-fill"></div></div>
+  </div>
+  <div id="quiz-container">
+        <div class="question" data-index="0">
+          <div class="q-header">
+            <span class="q-number">Pregunta 1</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un hombre de 28 años refiere pasar más de 3 horas al día revisando los interruptores de luz y las llaves de gas para evitar un incendio. Aunque reconoce que sus dudas son excesivas, siente una ansiedad insoportable si no realiza la verificación. ¿Cuál es el diagnóstico principal según el DSM-5?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Las preocupaciones en este trastorno suelen ser sobre problemas de la vida real y no están vinculadas a rituales motores específicos de verificación.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno de ansiedad generalizada</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Las preocupaciones en este trastorno suelen ser sobre problemas de la vida real y no están vinculadas a rituales motores específicos de verificación.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Este trastorno se caracteriza por un patrón de perfeccionismo y control, careciendo de las obsesiones y compulsiones intrusivas típicas.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno de personalidad obsesiva-compulsiva</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este trastorno se caracteriza por un patrón de perfeccionismo y control, careciendo de las obsesiones y compulsiones intrusivas típicas.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="true" data-rationale="La presencia de dudas patológicas (obsesiones) y la conducta repetitiva de verificación para reducir el malestar (compulsiones) definen este cuadro clínico.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno obsesivo-compulsivo</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La presencia de dudas patológicas (obsesiones) y la conducta repetitiva de verificación para reducir el malestar (compulsiones) definen este cuadro clínico.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Se centra en ataques de miedo súbitos y síntomas físicos, no en rituales de seguridad prolongados ante dudas persistentes.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno de pánico</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se centra en ataques de miedo súbitos y síntomas físicos, no en rituales de seguridad prolongados ante dudas persistentes.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="1">
+          <div class="q-header">
+            <span class="q-number">Pregunta 2</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Una joven de 22 años está convencida de que sus poros faciales son 'gigantescos y deformes', a pesar de que el dermatólogo no observa anomalías. Pasa 4 horas al día frente al espejo intentando ocultarlos con maquillaje y evita salir de día. ¿Qué entidad clínica se describe?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="true" data-rationale="La preocupación por defectos físicos no observables por otros y las conductas repetitivas de camuflaje son los pilares de este diagnóstico.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno dismórfico corporal</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La preocupación por defectos físicos no observables por otros y las conductas repetitivas de camuflaje son los pilares de este diagnóstico.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Aunque hay evitación social, el foco aquí es una distorsión de la imagen corporal específica y no el miedo general a ser juzgado por el comportamiento.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Fobia social</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque hay evitación social, el foco aquí es una distorsión de la imagen corporal específica y no el miedo general a ser juzgado por el comportamiento.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="En la anorexia, la distorsión se centra específicamente en el peso y la forma global del cuerpo, no en rasgos faciales aislados como los poros.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Anorexia nervosa</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">En la anorexia, la distorsión se centra específicamente en el peso y la forma global del cuerpo, no en rasgos faciales aislados como los poros.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Este trastorno implica el rascado de la piel, no necesariamente una preocupación por la apariencia estética de un defecto imaginario.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno de excoriación</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este trastorno implica el rascado de la piel, no necesariamente una preocupación por la apariencia estética de un defecto imaginario.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="2">
+          <div class="q-header">
+            <span class="q-number">Pregunta 3</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un paciente de 60 años tiene su casa congestionada de periódicos viejos, cajas vacías y ropa desgastada. Refiere que no puede tirarlos porque 'podrían ser útiles algún día'. El desorden impide usar la cocina y el baño. ¿Cuál es el diagnóstico más probable?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="La acumulación aquí no parece secundaria a una obsesión de contaminación o daño, sino a una dificultad intrínseca para descartar objetos.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno obsesivo-compulsivo</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La acumulación aquí no parece secundaria a una obsesión de contaminación o daño, sino a una dificultad intrínseca para descartar objetos.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="Se caracteriza por la dificultad persistente de desprenderse de objetos independientemente de su valor, resultando en la saturación de áreas activas de la casa.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno de acumulación</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se caracteriza por la dificultad persistente de desprenderse de objetos independientemente de su valor, resultando en la saturación de áreas activas de la casa.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Aunque incluye la tacañería o el ahorro, no suele llegar al nivel de hacinamiento que comprometa la funcionalidad de las habitaciones.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno de personalidad obsesiva-compulsiva</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque incluye la tacañería o el ahorro, no suele llegar al nivel de hacinamiento que comprometa la funcionalidad de las habitaciones.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="En la esquizofrenia, la acumulación suele ser desorganizada y carecer del valor sentimental o utilidad percibida que describe el paciente.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Esquizofrenia</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">En la esquizofrenia, la acumulación suele ser desorganizada y carecer del valor sentimental o utilidad percibida que describe el paciente.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="3">
+          <div class="q-header">
+            <span class="q-number">Pregunta 4</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Una mujer de 35 años reporta arrancarse el cabello de la región parietal de forma recurrente. Describe una sensación de tensión previa y alivio posterior. Presenta zonas de calvicie evidentes que oculta con pelucas. ¿Cómo se clasifica este síntoma?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Los movimientos aquí son rítmicos y sin propósito, a diferencia del acto enfocado de arrancarse el cabello para aliviar tensión.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno de movimientos estereotipados</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Los movimientos aquí son rítmicos y sin propósito, a diferencia del acto enfocado de arrancarse el cabello para aliviar tensión.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Se diagnosticaría esto si el arranque fuera para corregir un defecto percibido, no por una urgencia de tracción recurrente.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno dismórfico corporal</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se diagnosticaría esto si el arranque fuera para corregir un defecto percibido, no por una urgencia de tracción recurrente.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Este término se reserva para el rascado de la piel, no para el arrancamiento de vello o cabello.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno de excoriación</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este término se reserva para el rascado de la piel, no para el arrancamiento de vello o cabello.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="true" data-rationale="Consiste en el arrancamiento recurrente del propio cabello que resulta en pérdida capilar e intentos fallidos de detener la conducta.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Tricotilomanía</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Consiste en el arrancamiento recurrente del propio cabello que resulta en pérdida capilar e intentos fallidos de detener la conducta.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="4">
+          <div class="q-header">
+            <span class="q-number">Pregunta 5</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un adolescente se rasca la piel de los brazos y la cara hasta producirse lesiones sangrantes. Indica que no puede dejar de hacerlo a pesar de tener múltiples cicatrices. No hay delirios de parasitosis ni enfermedades dermatológicas. ¿Qué diagnóstico corresponde?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Aunque el rascado puede ser un síntoma de ansiedad, el diagnóstico primario cuando la conducta produce lesiones es otro.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno de ansiedad social</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque el rascado puede ser un síntoma de ansiedad, el diagnóstico primario cuando la conducta produce lesiones es otro.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="La autolesión busca el daño físico deliberado, mientras que en este caso suele ser una urgencia repetitiva por 'alisar' o 'limpiar' la piel.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Autolesión no suicida</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La autolesión busca el daño físico deliberado, mientras que en este caso suele ser una urgencia repetitiva por 'alisar' o 'limpiar' la piel.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="true" data-rationale="El rascado recurrente que produce lesiones cutáneas e intentos repetidos de disminuirlo define este trastorno según el DSM-5.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno de excoriación</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El rascado recurrente que produce lesiones cutáneas e intentos repetidos de disminuirlo define este trastorno según el DSM-5.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Solo se consideraría si el rascado fuera exclusivamente una respuesta a una preocupación por un defecto estético percibido.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno dismórfico corporal</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Solo se consideraría si el rascado fuera exclusivamente una respuesta a una preocupación por un defecto estético percibido.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="5">
+          <div class="q-header">
+            <span class="q-number">Pregunta 6</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un hombre acude al gimnasio 6 horas diarias preocupado porque su cuerpo es 'demasiado pequeño' y 'poco musculoso', a pesar de tener una musculatura hipertrófica evidente. ¿Qué especificador del trastorno dismórfico corporal se debe aplicar?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Este especificador se refiere a la capacidad de reconocer que las creencias son falsas, no al contenido de la preocupación muscular.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Con poca introspección</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este especificador se refiere a la capacidad de reconocer que las creencias son falsas, no al contenido de la preocupación muscular.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="Se aplica cuando el individuo está preocupado por la idea de que su constitución corporal es pequeña o poco musculosa.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Con dismorfia muscular</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se aplica cuando el individuo está preocupado por la idea de que su constitución corporal es pequeña o poco musculosa.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Este especificador es exclusivo del trastorno obsesivo-compulsivo y no del dismórfico corporal.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Relacionado con tics</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este especificador es exclusivo del trastorno obsesivo-compulsivo y no del dismórfico corporal.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Implica una convicción absoluta de la deformidad, pero el diagnóstico requiere primero el tipo de dismorfia específica.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Con introspección ausente</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Implica una convicción absoluta de la deformidad, pero el diagnóstico requiere primero el tipo de dismorfia específica.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="6">
+          <div class="q-header">
+            <span class="q-number">Pregunta 7</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un niño de 9 años presenta obsesiones de orden y simetría, junto con la necesidad de tocar los marcos de las puertas 4 veces. La madre refiere que el niño también presenta parpadeo excesivo y muecas faciales involuntarias. ¿Qué especificador es relevante aquí?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="true" data-rationale="El DSM-5 indica especificar si el individuo tiene una historia actual o pasada de un trastorno de tics, lo cual influye en el tratamiento.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Relacionado con tics</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El DSM-5 indica especificar si el individuo tiene una historia actual o pasada de un trastorno de tics, lo cual influye en el tratamiento.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Aunque sea cierto, el dato clínico más relevante para la subtipificación por comorbilidad motora es la presencia de tics.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Con buena introspección</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque sea cierto, el dato clínico más relevante para la subtipificación por comorbilidad motora es la presencia de tics.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Este especificador corresponde al trastorno de acumulación, no al TOC con síntomas motores.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Con adquisición excesiva</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este especificador corresponde al trastorno de acumulación, no al TOC con síntomas motores.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Aunque el TOC suele ser crónico, el DSM-5 no utiliza este término como un especificador formal de la categoría diagnóstica.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Curso crónico</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque el TOC suele ser crónico, el DSM-5 no utiliza este término como un especificador formal de la categoría diagnóstica.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="7">
+          <div class="q-header">
+            <span class="q-number">Pregunta 8</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un paciente está convencido de que si no ordena sus libros por tamaño, su madre morirá en un accidente. Está totalmente seguro de que esta conexión es real y no acepta razones lógicas. ¿Qué grado de introspección presenta?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="El paciente reconoce que sus creencias quizá no son ciertas, lo cual no ocurre en este caso de convicción absoluta.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Buena o aceptable introspección</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El paciente reconoce que sus creencias quizá no son ciertas, lo cual no ocurre en este caso de convicción absoluta.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="El paciente piensa que sus creencias probablemente son ciertas, pero mantiene una duda mínima que aquí no existe.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Poca introspección</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El paciente piensa que sus creencias probablemente son ciertas, pero mantiene una duda mínima que aquí no existe.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="true" data-rationale="Se utiliza cuando el individuo está convencido por completo de que sus creencias inducidas por el trastorno son ciertas.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Introspección ausente / creencias delirantes</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se utiliza cuando el individuo está convencido por completo de que sus creencias inducidas por el trastorno son ciertas.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Si los síntomas forman parte del espectro del TOC, el DSM-5 prefiere usar el especificador de introspección antes que un diagnóstico de psicosis.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno delirante primario</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Si los síntomas forman parte del espectro del TOC, el DSM-5 prefiere usar el especificador de introspección antes que un diagnóstico de psicosis.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="8">
+          <div class="q-header">
+            <span class="q-number">Pregunta 9</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un joven contador presenta pensamientos recurrentes y repugnantes de herir a sus compañeros con un cuchillo. Estos pensamientos le causan gran angustia. Para mitigarlos, reza en silencio 10 veces cada vez que ocurre. ¿Cómo se clasifican los rezos?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="El rezo no es el pensamiento intrusivo, sino la acción voluntaria realizada para neutralizar el miedo.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Obsesiones religiosas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El rezo no es el pensamiento intrusivo, sino la acción voluntaria realizada para neutralizar el miedo.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Son interpretaciones falsas de que sucesos externos se refieren a uno mismo, lo cual no aplica a rituales de neutralización.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Ideas de referencia</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Son interpretaciones falsas de que sucesos externos se refieren a uno mismo, lo cual no aplica a rituales de neutralización.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="true" data-rationale="Las compulsiones pueden ser conductas físicas o actos mentales (como rezar o contar) realizados en respuesta a una obsesión.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Compulsiones (actos mentales)</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Las compulsiones pueden ser conductas físicas o actos mentales (como rezar o contar) realizados en respuesta a una obsesión.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Los tics son involuntarios y no tienen el propósito de reducir la ansiedad causada por un pensamiento específico.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Tics vocales complejos</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Los tics son involuntarios y no tienen el propósito de reducir la ansiedad causada por un pensamiento específico.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="9">
+          <div class="q-header">
+            <span class="q-number">Pregunta 10</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un acumulador de objetos indica que además de no poder tirar nada, recorre los mercados de pulgas comprando cosas que no necesita ni tiene espacio para guardar. ¿Qué especificador del trastorno de acumulación aplica?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Aunque el desorden sea grave, el término técnico para la búsqueda activa de nuevos objetos es distinto.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Con desorden grave</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque el desorden sea grave, el término técnico para la búsqueda activa de nuevos objetos es distinto.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="Se usa si la dificultad de descarte se acompaña de la obtención excesiva de objetos que no se necesitan o para los que no hay espacio.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Con adquisición excesiva</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se usa si la dificultad de descarte se acompaña de la obtención excesiva de objetos que no se necesitan o para los que no hay espacio.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Aunque es una descripción válida, el DSM-5 utiliza específicamente el término 'adquisición excesiva' como especificador formal.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Tipo comprador compulsivo</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque es una descripción válida, el DSM-5 utiliza específicamente el término 'adquisición excesiva' como especificador formal.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Se refiere al juicio sobre el problema, no a la conducta de compra o recolección descrita.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Con poca introspección</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se refiere al juicio sobre el problema, no a la conducta de compra o recolección descrita.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="10">
+          <div class="q-header">
+            <span class="q-number">Pregunta 11</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un hombre de 45 años es extremadamente perfeccionista, tacaño y rígido con las normas. Insiste en que su esposa limpie la casa siguiendo un manual que él escribió. Él disfruta de su orden y no ve problema en su conducta. ¿Cuál es el diagnóstico?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="true" data-rationale="Se define por rasgos de personalidad como perfeccionismo y control que son egosintónicos (el paciente los ve como deseables).">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno de personalidad obsesiva-compulsiva</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se define por rasgos de personalidad como perfeccionismo y control que son egosintónicos (el paciente los ve como deseables).</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="El TOC suele ser egodistónico (causa malestar y el paciente desea detener los rituales), a diferencia de este rasgo de carácter.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno obsesivo-compulsivo</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El TOC suele ser egodistónico (causa malestar y el paciente desea detener los rituales), a diferencia de este rasgo de carácter.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="El foco clínico aquí es la rigidez y el perfeccionismo normativo, no la incapacidad de descartar objetos por vinculación emocional.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno de acumulación</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El foco clínico aquí es la rigidez y el perfeccionismo normativo, no la incapacidad de descartar objetos por vinculación emocional.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="No existe una preocupación por un defecto físico imaginario, sino una obsesión con el orden externo y las reglas.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno dismórfico corporal</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No existe una preocupación por un defecto físico imaginario, sino una obsesión con el orden externo y las reglas.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="11">
+          <div class="q-header">
+            <span class="q-number">Pregunta 12</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Una adolescente de 16 años restringe su dieta y se mira al espejo constantemente preocupada por su 'exceso de grasa' en los muslos. Su peso está muy por debajo de lo normal. ¿Por qué no se diagnostica trastorno dismórfico corporal?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Claramente hay un deterioro funcional y angustia, pero la causa diagnóstica es la jerarquía de los síntomas.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Porque el malestar no es clínicamente significativo</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Claramente hay un deterioro funcional y angustia, pero la causa diagnóstica es la jerarquía de los síntomas.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="El DSM-5 excluye el diagnóstico de TDC si la preocupación se limita al peso o la grasa corporal dentro de un trastorno alimentario.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Porque se explica mejor por un trastorno de la ingestión de alimentos</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El DSM-5 excluye el diagnóstico de TDC si la preocupación se limita al peso o la grasa corporal dentro de un trastorno alimentario.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="El TDC puede diagnosticarse en adolescentes; la edad no es un criterio de exclusión.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Porque la paciente es menor de edad</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El TDC puede diagnosticarse en adolescentes; la edad no es un criterio de exclusión.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Si el peso es bajo, la preocupación por el 'exceso de grasa' es una distorsión, pero se clasifica bajo la patología alimentaria.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Porque las preocupaciones son realistas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Si el peso es bajo, la preocupación por el 'exceso de grasa' es una distorsión, pero se clasifica bajo la patología alimentaria.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="12">
+          <div class="q-header">
+            <span class="q-number">Pregunta 13</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un paciente se pellizca la piel solo cuando nota pequeñas irregularidades o granos que le resultan 'asimétricos' o 'feos'. Lo hace para mejorar su apariencia. ¿Cuál es el diagnóstico principal?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Si el rascado es secundario a una preocupación por la apariencia (dismorfia), se diagnostica el trastorno de base.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno de excoriación</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Si el rascado es secundario a una preocupación por la apariencia (dismorfia), se diagnostica el trastorno de base.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Este trastorno implica arrancar cabello, no pellizcar la piel para corregir defectos estéticos.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Tricotilomanía</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este trastorno implica arrancar cabello, no pellizcar la piel para corregir defectos estéticos.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="true" data-rationale="Cuando el rascado cutáneo es una conducta repetitiva en respuesta a una preocupación por un defecto percibido, este es el diagnóstico correcto.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno dismórfico corporal</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Cuando el rascado cutáneo es una conducta repetitiva en respuesta a una preocupación por un defecto percibido, este es el diagnóstico correcto.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="El rascado aquí es una conducta dirigida a un objetivo estético, no un movimiento rítmico impulsivo y puramente motor.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno de movimientos estereotipados</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El rascado aquí es una conducta dirigida a un objetivo estético, no un movimiento rítmico impulsivo y puramente motor.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="13">
+          <div class="q-header">
+            <span class="q-number">Pregunta 14</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Una mujer de 80 años con Alzheimer comienza a juntar restos de comida y basura en su habitación. No muestra vinculación emocional con los objetos y parece haber olvidado dónde los puso. ¿Cuál es la causa más probable?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Requiere una intención deliberada de guardar los objetos y malestar al deshacerse de ellos, lo cual no ocurre aquí.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno de acumulación</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Requiere una intención deliberada de guardar los objetos y malestar al deshacerse de ellos, lo cual no ocurre aquí.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="No se describen obsesiones previas que motiven la conducta de guardar objetos como ritual.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno obsesivo-compulsivo</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No se describen obsesiones previas que motiven la conducta de guardar objetos como ritual.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="true" data-rationale="En la demencia, la acumulación suele ser consecuencia del deterioro cognitivo y no de una patología del espectro obsesivo.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Acumulación debida a trastorno neurocognitivo mayor</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">En la demencia, la acumulación suele ser consecuencia del deterioro cognitivo y no de una patología del espectro obsesivo.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Es un patrón de larga duración que no suele iniciarse en la vejez avanzada como consecuencia de olvidos.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno de la personalidad obsesiva-compulsiva</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Es un patrón de larga duración que no suele iniciarse en la vejez avanzada como consecuencia de olvidos.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="14">
+          <div class="q-header">
+            <span class="q-number">Pregunta 15</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un paciente presenta preocupaciones constantes por el futuro, la salud de sus hijos y su situación económica. Indica que no puede dejar de pensar en ello y le genera tensión muscular. No realiza rituales. ¿Cuál es el diagnóstico?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="true" data-rationale="Se diferencia del TOC porque las preocupaciones son sobre circunstancias de la vida real y no hay compulsiones ritualizadas.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno de ansiedad generalizada</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se diferencia del TOC porque las preocupaciones son sobre circunstancias de la vida real y no hay compulsiones ritualizadas.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Faltan las obsesiones intrusivas (pensamientos irracionales o 'mágicos') y las conductas repetitivas de neutralización.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno obsesivo-compulsivo</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Faltan las obsesiones intrusivas (pensamientos irracionales o 'mágicos') y las conductas repetitivas de neutralización.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Aunque se preocupa por la salud, la ansiedad es general y abarca múltiples dominios (dinero, hijos), no solo la enfermedad propia.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Hipocondriasis</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque se preocupa por la salud, la ansiedad es general y abarca múltiples dominios (dinero, hijos), no solo la enfermedad propia.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="No se menciona un evento traumático previo ni síntomas de reexperimentación o evitación específica.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno de estrés postraumático</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No se menciona un evento traumático previo ni síntomas de reexperimentación o evitación específica.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="15">
+          <div class="q-header">
+            <span class="q-number">Pregunta 16</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un hombre evita tocar cualquier objeto en lugares públicos por miedo a contraer SIDA a través de superficies secas. Al llegar a casa, se ducha durante 2 horas siguiendo un orden estricto. ¿Cómo se define esta obsesión?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="El miedo no es a dañar a otros o ser atacado, sino a la suciedad y la enfermedad.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Obsesión de agresión</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El miedo no es a dañar a otros o ser atacado, sino a la suciedad y la enfermedad.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Aunque duda de la limpieza, el foco principal es la transmisión de un agente patógeno específico.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Duda patológica</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque duda de la limpieza, el foco principal es la transmisión de un agente patógeno específico.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Se refiere a la preocupación por funciones corporales o apariencia, no al miedo a agentes externos de suciedad.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Obsesión somática</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se refiere a la preocupación por funciones corporales o apariencia, no al miedo a agentes externos de suciedad.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="true" data-rationale="Es el temor recurrente a microorganismos, suciedad o enfermedades transmitidas por contacto con objetos o personas.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Obsesión de contaminación</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Es el temor recurrente a microorganismos, suciedad o enfermedades transmitidas por contacto con objetos o personas.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="16">
+          <div class="q-header">
+            <span class="q-number">Pregunta 17</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Una niña pequeña tiene el hábito de jugar con su cabello y retorcerlo mientras lee. No presenta zonas de calvicie ni intenta detener la conducta, y afirma que le gusta hacerlo. ¿Cumple criterios para Tricotilomanía?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="No basta con la repetición; se requiere pérdida capilar y malestar o intentos de cese.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Sí, porque es una conducta repetitiva capilar</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No basta con la repetición; se requiere pérdida capilar y malestar o intentos de cese.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="El diagnóstico requiere arrancamiento recurrente que produzca alopecia e intentos repetidos de reducir la conducta.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">No, porque falta la pérdida de cabello y el intento de detenerlo</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El diagnóstico requiere arrancamiento recurrente que produzca alopecia e intentos repetidos de reducir la conducta.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="El contexto de la conducta no es un criterio diagnóstico, sino su consecuencia física y psicológica.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Sí, porque se asocia a una actividad sedentaria</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El contexto de la conducta no es un criterio diagnóstico, sino su consecuencia física y psicológica.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="El trastorno puede iniciarse en la niñez; la edad no es el motivo de exclusión aquí.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">No, porque es demasiado joven para el diagnóstico</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El trastorno puede iniciarse en la niñez; la edad no es el motivo de exclusión aquí.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="17">
+          <div class="q-header">
+            <span class="q-number">Pregunta 18</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un paciente cree que su nariz es 'monstruosa'. Aunque sabe que quizá exagera, dedica gran parte del día a compararse con famosos. Si se le convence brevemente de que su nariz es normal, pero luego vuelve a su idea, ¿qué especificador de introspección tiene?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Si puede ser persuadido momentáneamente o reconoce la posibilidad de error, no hay convicción absoluta.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Introspección ausente</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Si puede ser persuadido momentáneamente o reconoce la posibilidad de error, no hay convicción absoluta.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="Se aplica si el individuo reconoce que sus creencias son definitiva o quizá no ciertas, o que pueden serlo o no.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Buena o aceptable introspección</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se aplica si el individuo reconoce que sus creencias son definitiva o quizá no ciertas, o que pueden serlo o no.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="En este nivel, el paciente está casi convencido de que su creencia es cierta, con escasa apertura al cambio.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Poca introspección</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">En este nivel, el paciente está casi convencido de que su creencia es cierta, con escasa apertura al cambio.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Es un diagnóstico de personalidad, no un nivel de juicio sobre una creencia dismórfica específica.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno de personalidad evitativa</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Es un diagnóstico de personalidad, no un nivel de juicio sobre una creencia dismórfica específica.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="18">
+          <div class="q-header">
+            <span class="q-number">Pregunta 19</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un estudiante siente que debe ordenar sus lápices perfectamente paralelos antes de empezar un examen. Si uno se mueve un milímetro, siente una ansiedad catastrófica. ¿Qué dimensión del TOC se presenta?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="true" data-rationale="Esta dimensión incluye obsesiones de orden y precisión, con compulsiones de repetir, ordenar y contar.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Simetría</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Esta dimensión incluye obsesiones de orden y precisión, con compulsiones de repetir, ordenar y contar.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="No hay temor a la suciedad o gérmenes, sino una necesidad de configuración visual exacta.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Contaminación</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No hay temor a la suciedad o gérmenes, sino una necesidad de configuración visual exacta.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="No se mencionan pensamientos prohibidos de índole sexual o religiosa.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Tabú</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No se mencionan pensamientos prohibidos de índole sexual o religiosa.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="El malestar es por la falta de orden, no por el temor a que ocurra un accidente externo específico por negligencia.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Daño</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El malestar es por la falta de orden, no por el temor a que ocurra un accidente externo específico por negligencia.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="19">
+          <div class="q-header">
+            <span class="q-number">Pregunta 20</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Para diagnosticar TOC, ¿cuál es el umbral de tiempo mínimo que deben consumir las obsesiones o compulsiones diariamente según el criterio B del DSM-5?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Es un tiempo insuficiente para cumplir con el estándar clínico de severidad del DSM-5.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Más de 30 minutos al día</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Es un tiempo insuficiente para cumplir con el estándar clínico de severidad del DSM-5.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Aunque es común en pacientes graves, el mínimo establecido para el diagnóstico es inferior.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Más de 2 horas al día</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque es común en pacientes graves, el mínimo establecido para el diagnóstico es inferior.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Muchos pacientes lo cumplen, pero el criterio diagnóstico busca captar casos desde una fase más temprana.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Al menos 4 horas al día</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Muchos pacientes lo cumplen, pero el criterio diagnóstico busca captar casos desde una fase más temprana.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="true" data-rationale="El DSM-5 especifica que las obsesiones o compulsiones deben consumir tiempo, por ejemplo, más de 1 hora al día.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Más de 1 hora al día</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El DSM-5 especifica que las obsesiones o compulsiones deben consumir tiempo, por ejemplo, más de 1 hora al día.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      </div>
+  <div class="results" id="results">
+    <h2>¡Cuestionario completado!</h2>
+    <div class="score" id="score">0%</div>
+    <div class="score-text" id="score-text"></div>
+    <button class="restart-btn" onclick="restart()">Intentar de nuevo</button>
+  </div>
+</div>
+<script>
+const quizData = [{"question":"Un hombre de 28 años refiere pasar más de 3 horas al día revisando los interruptores de luz y las llaves de gas para evitar un incendio. Aunque reconoce que sus dudas son excesivas, siente una ansiedad insoportable si no realiza la verificación. ¿Cuál es el diagnóstico principal según el DSM-5?","hint":"Observe la relación entre un pensamiento intrusivo de duda y una conducta física repetitiva para neutralizarla.","options":[{"label":"A","text":"Trastorno de ansiedad generalizada","isCorrect":false,"rationale":"Las preocupaciones en este trastorno suelen ser sobre problemas de la vida real y no están vinculadas a rituales motores específicos de verificación."},{"label":"B","text":"Trastorno de personalidad obsesiva-compulsiva","isCorrect":false,"rationale":"Este trastorno se caracteriza por un patrón de perfeccionismo y control, careciendo de las obsesiones y compulsiones intrusivas típicas."},{"label":"C","text":"Trastorno obsesivo-compulsivo","isCorrect":true,"rationale":"La presencia de dudas patológicas (obsesiones) y la conducta repetitiva de verificación para reducir el malestar (compulsiones) definen este cuadro clínico."},{"label":"D","text":"Trastorno de pánico","isCorrect":false,"rationale":"Se centra en ataques de miedo súbitos y síntomas físicos, no en rituales de seguridad prolongados ante dudas persistentes."}]},{"question":"Una joven de 22 años está convencida de que sus poros faciales son 'gigantescos y deformes', a pesar de que el dermatólogo no observa anomalías. Pasa 4 horas al día frente al espejo intentando ocultarlos con maquillaje y evita salir de día. ¿Qué entidad clínica se describe?","hint":"Considere la falta de correspondencia entre la percepción del paciente y la observación clínica externa del 'defecto'.","options":[{"label":"A","text":"Trastorno dismórfico corporal","isCorrect":true,"rationale":"La preocupación por defectos físicos no observables por otros y las conductas repetitivas de camuflaje son los pilares de este diagnóstico."},{"label":"B","text":"Fobia social","isCorrect":false,"rationale":"Aunque hay evitación social, el foco aquí es una distorsión de la imagen corporal específica y no el miedo general a ser juzgado por el comportamiento."},{"label":"C","text":"Anorexia nervosa","isCorrect":false,"rationale":"En la anorexia, la distorsión se centra específicamente en el peso y la forma global del cuerpo, no en rasgos faciales aislados como los poros."},{"label":"D","text":"Trastorno de excoriación","isCorrect":false,"rationale":"Este trastorno implica el rascado de la piel, no necesariamente una preocupación por la apariencia estética de un defecto imaginario."}]},{"question":"Un paciente de 60 años tiene su casa congestionada de periódicos viejos, cajas vacías y ropa desgastada. Refiere que no puede tirarlos porque 'podrían ser útiles algún día'. El desorden impide usar la cocina y el baño. ¿Cuál es el diagnóstico más probable?","hint":"Identifique el síntoma de dificultad de desprendimiento de objetos y el impacto en el espacio vital.","options":[{"label":"A","text":"Trastorno obsesivo-compulsivo","isCorrect":false,"rationale":"La acumulación aquí no parece secundaria a una obsesión de contaminación o daño, sino a una dificultad intrínseca para descartar objetos."},{"label":"B","text":"Trastorno de acumulación","isCorrect":true,"rationale":"Se caracteriza por la dificultad persistente de desprenderse de objetos independientemente de su valor, resultando en la saturación de áreas activas de la casa."},{"label":"C","text":"Trastorno de personalidad obsesiva-compulsiva","isCorrect":false,"rationale":"Aunque incluye la tacañería o el ahorro, no suele llegar al nivel de hacinamiento que comprometa la funcionalidad de las habitaciones."},{"label":"D","text":"Esquizofrenia","isCorrect":false,"rationale":"En la esquizofrenia, la acumulación suele ser desorganizada y carecer del valor sentimental o utilidad percibida que describe el paciente."}]},{"question":"Una mujer de 35 años reporta arrancarse el cabello de la región parietal de forma recurrente. Describe una sensación de tensión previa y alivio posterior. Presenta zonas de calvicie evidentes que oculta con pelucas. ¿Cómo se clasifica este síntoma?","hint":"Fíjese en la conducta específica de tracción capilar vinculada a estados emocionales de tensión y alivio.","options":[{"label":"A","text":"Trastorno de movimientos estereotipados","isCorrect":false,"rationale":"Los movimientos aquí son rítmicos y sin propósito, a diferencia del acto enfocado de arrancarse el cabello para aliviar tensión."},{"label":"B","text":"Trastorno dismórfico corporal","isCorrect":false,"rationale":"Se diagnosticaría esto si el arranque fuera para corregir un defecto percibido, no por una urgencia de tracción recurrente."},{"label":"C","text":"Trastorno de excoriación","isCorrect":false,"rationale":"Este término se reserva para el rascado de la piel, no para el arrancamiento de vello o cabello."},{"label":"D","text":"Tricotilomanía","isCorrect":true,"rationale":"Consiste en el arrancamiento recurrente del propio cabello que resulta en pérdida capilar e intentos fallidos de detener la conducta."}]},{"question":"Un adolescente se rasca la piel de los brazos y la cara hasta producirse lesiones sangrantes. Indica que no puede dejar de hacerlo a pesar de tener múltiples cicatrices. No hay delirios de parasitosis ni enfermedades dermatológicas. ¿Qué diagnóstico corresponde?","hint":"Diferencie el rascado recurrente sin base delirante de la intención de daño autolítico.","options":[{"label":"A","text":"Trastorno de ansiedad social","isCorrect":false,"rationale":"Aunque el rascado puede ser un síntoma de ansiedad, el diagnóstico primario cuando la conducta produce lesiones es otro."},{"label":"B","text":"Autolesión no suicida","isCorrect":false,"rationale":"La autolesión busca el daño físico deliberado, mientras que en este caso suele ser una urgencia repetitiva por 'alisar' o 'limpiar' la piel."},{"label":"C","text":"Trastorno de excoriación","isCorrect":true,"rationale":"El rascado recurrente que produce lesiones cutáneas e intentos repetidos de disminuirlo define este trastorno según el DSM-5."},{"label":"D","text":"Trastorno dismórfico corporal","isCorrect":false,"rationale":"Solo se consideraría si el rascado fuera exclusivamente una respuesta a una preocupación por un defecto estético percibido."}]},{"question":"Un hombre acude al gimnasio 6 horas diarias preocupado porque su cuerpo es 'demasiado pequeño' y 'poco musculoso', a pesar de tener una musculatura hipertrófica evidente. ¿Qué especificador del trastorno dismórfico corporal se debe aplicar?","hint":"Piense en el término técnico para la preocupación centrada en la falta de masa muscular.","options":[{"label":"A","text":"Con poca introspección","isCorrect":false,"rationale":"Este especificador se refiere a la capacidad de reconocer que las creencias son falsas, no al contenido de la preocupación muscular."},{"label":"B","text":"Con dismorfia muscular","isCorrect":true,"rationale":"Se aplica cuando el individuo está preocupado por la idea de que su constitución corporal es pequeña o poco musculosa."},{"label":"C","text":"Relacionado con tics","isCorrect":false,"rationale":"Este especificador es exclusivo del trastorno obsesivo-compulsivo y no del dismórfico corporal."},{"label":"D","text":"Con introspección ausente","isCorrect":false,"rationale":"Implica una convicción absoluta de la deformidad, pero el diagnóstico requiere primero el tipo de dismorfia específica."}]},{"question":"Un niño de 9 años presenta obsesiones de orden y simetría, junto con la necesidad de tocar los marcos de las puertas 4 veces. La madre refiere que el niño también presenta parpadeo excesivo y muecas faciales involuntarias. ¿Qué especificador es relevante aquí?","hint":"Relacione los movimientos involuntarios descritos (muecas, parpadeo) con las categorías de subtipificación del TOC.","options":[{"label":"A","text":"Relacionado con tics","isCorrect":true,"rationale":"El DSM-5 indica especificar si el individuo tiene una historia actual o pasada de un trastorno de tics, lo cual influye en el tratamiento."},{"label":"B","text":"Con buena introspección","isCorrect":false,"rationale":"Aunque sea cierto, el dato clínico más relevante para la subtipificación por comorbilidad motora es la presencia de tics."},{"label":"C","text":"Con adquisición excesiva","isCorrect":false,"rationale":"Este especificador corresponde al trastorno de acumulación, no al TOC con síntomas motores."},{"label":"D","text":"Curso crónico","isCorrect":false,"rationale":"Aunque el TOC suele ser crónico, el DSM-5 no utiliza este término como un especificador formal de la categoría diagnóstica."}]},{"question":"Un paciente está convencido de que si no ordena sus libros por tamaño, su madre morirá en un accidente. Está totalmente seguro de que esta conexión es real y no acepta razones lógicas. ¿Qué grado de introspección presenta?","hint":"Evalúe el nivel de certeza del paciente respecto a la veracidad de su pensamiento mágico.","options":[{"label":"A","text":"Buena o aceptable introspección","isCorrect":false,"rationale":"El paciente reconoce que sus creencias quizá no son ciertas, lo cual no ocurre en este caso de convicción absoluta."},{"label":"B","text":"Poca introspección","isCorrect":false,"rationale":"El paciente piensa que sus creencias probablemente son ciertas, pero mantiene una duda mínima que aquí no existe."},{"label":"C","text":"Introspección ausente / creencias delirantes","isCorrect":true,"rationale":"Se utiliza cuando el individuo está convencido por completo de que sus creencias inducidas por el trastorno son ciertas."},{"label":"D","text":"Trastorno delirante primario","isCorrect":false,"rationale":"Si los síntomas forman parte del espectro del TOC, el DSM-5 prefiere usar el especificador de introspección antes que un diagnóstico de psicosis."}]},{"question":"Un joven contador presenta pensamientos recurrentes y repugnantes de herir a sus compañeros con un cuchillo. Estos pensamientos le causan gran angustia. Para mitigarlos, reza en silencio 10 veces cada vez que ocurre. ¿Cómo se clasifican los rezos?","hint":"Considere la función del acto mental: ¿es intrusivo o es una respuesta intencional para calmarse?","options":[{"label":"A","text":"Obsesiones religiosas","isCorrect":false,"rationale":"El rezo no es el pensamiento intrusivo, sino la acción voluntaria realizada para neutralizar el miedo."},{"label":"B","text":"Ideas de referencia","isCorrect":false,"rationale":"Son interpretaciones falsas de que sucesos externos se refieren a uno mismo, lo cual no aplica a rituales de neutralización."},{"label":"C","text":"Compulsiones (actos mentales)","isCorrect":true,"rationale":"Las compulsiones pueden ser conductas físicas o actos mentales (como rezar o contar) realizados en respuesta a una obsesión."},{"label":"D","text":"Tics vocales complejos","isCorrect":false,"rationale":"Los tics son involuntarios y no tienen el propósito de reducir la ansiedad causada por un pensamiento específico."}]},{"question":"Un acumulador de objetos indica que además de no poder tirar nada, recorre los mercados de pulgas comprando cosas que no necesita ni tiene espacio para guardar. ¿Qué especificador del trastorno de acumulación aplica?","hint":"Busque el término que describe la entrada constante de nuevos bienes al hogar saturado.","options":[{"label":"A","text":"Con desorden grave","isCorrect":false,"rationale":"Aunque el desorden sea grave, el término técnico para la búsqueda activa de nuevos objetos es distinto."},{"label":"B","text":"Con adquisición excesiva","isCorrect":true,"rationale":"Se usa si la dificultad de descarte se acompaña de la obtención excesiva de objetos que no se necesitan o para los que no hay espacio."},{"label":"C","text":"Tipo comprador compulsivo","isCorrect":false,"rationale":"Aunque es una descripción válida, el DSM-5 utiliza específicamente el término 'adquisición excesiva' como especificador formal."},{"label":"D","text":"Con poca introspección","isCorrect":false,"rationale":"Se refiere al juicio sobre el problema, no a la conducta de compra o recolección descrita."}]},{"question":"Un hombre de 45 años es extremadamente perfeccionista, tacaño y rígido con las normas. Insiste en que su esposa limpie la casa siguiendo un manual que él escribió. Él disfruta de su orden y no ve problema en su conducta. ¿Cuál es el diagnóstico?","hint":"Valore si los síntomas son rasgos de carácter 'disfrutados' o intrusiones mentales que causan sufrimiento.","options":[{"label":"A","text":"Trastorno de personalidad obsesiva-compulsiva","isCorrect":true,"rationale":"Se define por rasgos de personalidad como perfeccionismo y control que son egosintónicos (el paciente los ve como deseables)."},{"label":"B","text":"Trastorno obsesivo-compulsivo","isCorrect":false,"rationale":"El TOC suele ser egodistónico (causa malestar y el paciente desea detener los rituales), a diferencia de este rasgo de carácter."},{"label":"C","text":"Trastorno de acumulación","isCorrect":false,"rationale":"El foco clínico aquí es la rigidez y el perfeccionismo normativo, no la incapacidad de descartar objetos por vinculación emocional."},{"label":"D","text":"Trastorno dismórfico corporal","isCorrect":false,"rationale":"No existe una preocupación por un defecto físico imaginario, sino una obsesión con el orden externo y las reglas."}]},{"question":"Una adolescente de 16 años restringe su dieta y se mira al espejo constantemente preocupada por su 'exceso de grasa' en los muslos. Su peso está muy por debajo de lo normal. ¿Por qué no se diagnostica trastorno dismórfico corporal?","hint":"Revise los criterios de exclusión cuando el foco de la preocupación es el peso o la grasa corporal.","options":[{"label":"A","text":"Porque el malestar no es clínicamente significativo","isCorrect":false,"rationale":"Claramente hay un deterioro funcional y angustia, pero la causa diagnóstica es la jerarquía de los síntomas."},{"label":"B","text":"Porque se explica mejor por un trastorno de la ingestión de alimentos","isCorrect":true,"rationale":"El DSM-5 excluye el diagnóstico de TDC si la preocupación se limita al peso o la grasa corporal dentro de un trastorno alimentario."},{"label":"C","text":"Porque la paciente es menor de edad","isCorrect":false,"rationale":"El TDC puede diagnosticarse en adolescentes; la edad no es un criterio de exclusión."},{"label":"D","text":"Porque las preocupaciones son realistas","isCorrect":false,"rationale":"Si el peso es bajo, la preocupación por el 'exceso de grasa' es una distorsión, pero se clasifica bajo la patología alimentaria."}]},{"question":"Un paciente se pellizca la piel solo cuando nota pequeñas irregularidades o granos que le resultan 'asimétricos' o 'feos'. Lo hace para mejorar su apariencia. ¿Cuál es el diagnóstico principal?","hint":"Determine si el rascado es una urgencia motora pura o una respuesta a una preocupación estética.","options":[{"label":"A","text":"Trastorno de excoriación","isCorrect":false,"rationale":"Si el rascado es secundario a una preocupación por la apariencia (dismorfia), se diagnostica el trastorno de base."},{"label":"B","text":"Tricotilomanía","isCorrect":false,"rationale":"Este trastorno implica arrancar cabello, no pellizcar la piel para corregir defectos estéticos."},{"label":"C","text":"Trastorno dismórfico corporal","isCorrect":true,"rationale":"Cuando el rascado cutáneo es una conducta repetitiva en respuesta a una preocupación por un defecto percibido, este es el diagnóstico correcto."},{"label":"D","text":"Trastorno de movimientos estereotipados","isCorrect":false,"rationale":"El rascado aquí es una conducta dirigida a un objetivo estético, no un movimiento rítmico impulsivo y puramente motor."}]},{"question":"Una mujer de 80 años con Alzheimer comienza a juntar restos de comida y basura en su habitación. No muestra vinculación emocional con los objetos y parece haber olvidado dónde los puso. ¿Cuál es la causa más probable?","hint":"Asocie la falta de vinculación emocional y el contexto de pérdida de memoria con el origen de la conducta.","options":[{"label":"A","text":"Trastorno de acumulación","isCorrect":false,"rationale":"Requiere una intención deliberada de guardar los objetos y malestar al deshacerse de ellos, lo cual no ocurre aquí."},{"label":"B","text":"Trastorno obsesivo-compulsivo","isCorrect":false,"rationale":"No se describen obsesiones previas que motiven la conducta de guardar objetos como ritual."},{"label":"C","text":"Acumulación debida a trastorno neurocognitivo mayor","isCorrect":true,"rationale":"En la demencia, la acumulación suele ser consecuencia del deterioro cognitivo y no de una patología del espectro obsesivo."},{"label":"D","text":"Trastorno de la personalidad obsesiva-compulsiva","isCorrect":false,"rationale":"Es un patrón de larga duración que no suele iniciarse en la vejez avanzada como consecuencia de olvidos."}]},{"question":"Un paciente presenta preocupaciones constantes por el futuro, la salud de sus hijos y su situación económica. Indica que no puede dejar de pensar en ello y le genera tensión muscular. No realiza rituales. ¿Cuál es el diagnóstico?","hint":"Observe que el contenido de los pensamientos son preocupaciones de la vida real sin conductas compensatorias.","options":[{"label":"A","text":"Trastorno de ansiedad generalizada","isCorrect":true,"rationale":"Se diferencia del TOC porque las preocupaciones son sobre circunstancias de la vida real y no hay compulsiones ritualizadas."},{"label":"B","text":"Trastorno obsesivo-compulsivo","isCorrect":false,"rationale":"Faltan las obsesiones intrusivas (pensamientos irracionales o 'mágicos') y las conductas repetitivas de neutralización."},{"label":"C","text":"Hipocondriasis","isCorrect":false,"rationale":"Aunque se preocupa por la salud, la ansiedad es general y abarca múltiples dominios (dinero, hijos), no solo la enfermedad propia."},{"label":"D","text":"Trastorno de estrés postraumático","isCorrect":false,"rationale":"No se menciona un evento traumático previo ni síntomas de reexperimentación o evitación específica."}]},{"question":"Un hombre evita tocar cualquier objeto en lugares públicos por miedo a contraer SIDA a través de superficies secas. Al llegar a casa, se ducha durante 2 horas siguiendo un orden estricto. ¿Cómo se define esta obsesión?","hint":"Identifique el agente temido (microorganismos/enfermedad) y la conducta de limpieza resultante.","options":[{"label":"A","text":"Obsesión de agresión","isCorrect":false,"rationale":"El miedo no es a dañar a otros o ser atacado, sino a la suciedad y la enfermedad."},{"label":"B","text":"Duda patológica","isCorrect":false,"rationale":"Aunque duda de la limpieza, el foco principal es la transmisión de un agente patógeno específico."},{"label":"C","text":"Obsesión somática","isCorrect":false,"rationale":"Se refiere a la preocupación por funciones corporales o apariencia, no al miedo a agentes externos de suciedad."},{"label":"D","text":"Obsesión de contaminación","isCorrect":true,"rationale":"Es el temor recurrente a microorganismos, suciedad o enfermedades transmitidas por contacto con objetos o personas."}]},{"question":"Una niña pequeña tiene el hábito de jugar con su cabello y retorcerlo mientras lee. No presenta zonas de calvicie ni intenta detener la conducta, y afirma que le gusta hacerlo. ¿Cumple criterios para Tricotilomanía?","hint":"Considere los requisitos de daño físico (alopecia) y lucha interna contra el impulso.","options":[{"label":"A","text":"Sí, porque es una conducta repetitiva capilar","isCorrect":false,"rationale":"No basta con la repetición; se requiere pérdida capilar y malestar o intentos de cese."},{"label":"B","text":"No, porque falta la pérdida de cabello y el intento de detenerlo","isCorrect":true,"rationale":"El diagnóstico requiere arrancamiento recurrente que produzca alopecia e intentos repetidos de reducir la conducta."},{"label":"C","text":"Sí, porque se asocia a una actividad sedentaria","isCorrect":false,"rationale":"El contexto de la conducta no es un criterio diagnóstico, sino su consecuencia física y psicológica."},{"label":"D","text":"No, porque es demasiado joven para el diagnóstico","isCorrect":false,"rationale":"El trastorno puede iniciarse en la niñez; la edad no es el motivo de exclusión aquí."}]},{"question":"Un paciente cree que su nariz es 'monstruosa'. Aunque sabe que quizá exagera, dedica gran parte del día a compararse con famosos. Si se le convence brevemente de que su nariz es normal, pero luego vuelve a su idea, ¿qué especificador de introspección tiene?","hint":"Analice la capacidad del paciente para dudar de la veracidad de su propia percepción estética.","options":[{"label":"A","text":"Introspección ausente","isCorrect":false,"rationale":"Si puede ser persuadido momentáneamente o reconoce la posibilidad de error, no hay convicción absoluta."},{"label":"B","text":"Buena o aceptable introspección","isCorrect":true,"rationale":"Se aplica si el individuo reconoce que sus creencias son definitiva o quizá no ciertas, o que pueden serlo o no."},{"label":"C","text":"Poca introspección","isCorrect":false,"rationale":"En este nivel, el paciente está casi convencido de que su creencia es cierta, con escasa apertura al cambio."},{"label":"D","text":"Trastorno de personalidad evitativa","isCorrect":false,"rationale":"Es un diagnóstico de personalidad, no un nivel de juicio sobre una creencia dismórfica específica."}]},{"question":"Un estudiante siente que debe ordenar sus lápices perfectamente paralelos antes de empezar un examen. Si uno se mueve un milímetro, siente una ansiedad catastrófica. ¿Qué dimensión del TOC se presenta?","hint":"Busque el concepto que define la necesidad de equilibrio y exactitud en la disposición de los objetos.","options":[{"label":"A","text":"Simetría","isCorrect":true,"rationale":"Esta dimensión incluye obsesiones de orden y precisión, con compulsiones de repetir, ordenar y contar."},{"label":"B","text":"Contaminación","isCorrect":false,"rationale":"No hay temor a la suciedad o gérmenes, sino una necesidad de configuración visual exacta."},{"label":"C","text":"Tabú","isCorrect":false,"rationale":"No se mencionan pensamientos prohibidos de índole sexual o religiosa."},{"label":"D","text":"Daño","isCorrect":false,"rationale":"El malestar es por la falta de orden, no por el temor a que ocurra un accidente externo específico por negligencia."}]},{"question":"Para diagnosticar TOC, ¿cuál es el umbral de tiempo mínimo que deben consumir las obsesiones o compulsiones diariamente según el criterio B del DSM-5?","hint":"Recuerde la cifra exacta mencionada en los criterios diagnósticos oficiales para la significancia clínica.","options":[{"label":"A","text":"Más de 30 minutos al día","isCorrect":false,"rationale":"Es un tiempo insuficiente para cumplir con el estándar clínico de severidad del DSM-5."},{"label":"B","text":"Más de 2 horas al día","isCorrect":false,"rationale":"Aunque es común en pacientes graves, el mínimo establecido para el diagnóstico es inferior."},{"label":"C","text":"Al menos 4 horas al día","isCorrect":false,"rationale":"Muchos pacientes lo cumplen, pero el criterio diagnóstico busca captar casos desde una fase más temprana."},{"label":"D","text":"Más de 1 hora al día","isCorrect":true,"rationale":"El DSM-5 especifica que las obsesiones o compulsiones deben consumir tiempo, por ejemplo, más de 1 hora al día."}]}];
+const tr = {"correct":"¡Correcto!","incorrect":"Incorrecto","next":"Siguiente pregunta →","seeResults":"Ver resultados","complete":"¡Cuestionario completado!","scoreText":"Obtuviste {correct} de {total} correctas","tryAgain":"Intentar de nuevo","rightAnswer":"Respuesta correcta","notQuite":"No del todo"};
+let currentQ = 0, correctCount = 0, answered = false;
+
+function init() {
+  document.querySelectorAll('.question').forEach((q, i) => q.classList.toggle('active', i === 0));
+  updateProgress();
+  document.querySelectorAll('.option').forEach(opt => opt.addEventListener('click', () => selectOption(opt)));
+  document.querySelectorAll('.next-btn').forEach(btn => btn.addEventListener('click', nextQuestion));
+}
+
+function selectOption(opt) {
+  if (answered) return;
+  answered = true;
+  const q = opt.closest('.question');
+  const options = q.querySelectorAll('.option');
+  const nextBtn = q.querySelector('.next-btn');
+  const isCorrect = opt.dataset.correct === 'true';
+  
+  // Mark all options as disabled
+  options.forEach(o => o.classList.add('disabled'));
+  
+  // Style selected option
+  opt.classList.add('selected', isCorrect ? 'correct' : 'incorrect');
+  
+  // Show correct answer if wrong
+  if (!isCorrect) {
+    const correctOpt = [...options].find(o => o.dataset.correct === 'true');
+    if (correctOpt) correctOpt.classList.add('show-correct');
+  }
+  
+  if (isCorrect) correctCount++;
+  
+  // Show feedback for ALL options that have rationale
+  options.forEach(o => {
+    const wrapper = o.closest('.option-wrapper');
+    const feedback = wrapper.querySelector('.option-feedback');
+    const rationale = o.dataset.rationale;
+    const isThisCorrect = o.dataset.correct === 'true';
+    
+    if (rationale && rationale.trim()) {
+      feedback.classList.remove('hidden');
+      feedback.classList.add(isThisCorrect ? 'correct-feedback' : 'incorrect-feedback');
+      
+      const statusEl = feedback.querySelector('.feedback-status');
+      statusEl.className = 'feedback-status ' + (isThisCorrect ? 'correct' : 'incorrect');
+      statusEl.innerHTML = isThisCorrect 
+        ? '✓ ' + tr.rightAnswer
+        : '✗ ' + tr.notQuite;
+    }
+  });
+  
+  nextBtn.classList.remove('hidden');
+  if (currentQ === quizData.length - 1) nextBtn.textContent = tr.seeResults;
+}
+
+function nextQuestion() {
+  answered = false;
+  currentQ++;
+  if (currentQ >= quizData.length) { showResults(); return; }
+  document.querySelectorAll('.question').forEach((q, i) => q.classList.toggle('active', i === currentQ));
+  updateProgress();
+}
+
+function updateProgress() {
+  document.querySelector('.progress-fill').style.width = (currentQ / quizData.length * 100) + '%';
+}
+
+function showResults() {
+  document.querySelectorAll('.question').forEach(q => q.classList.remove('active'));
+  document.getElementById('results').classList.add('active');
+  const pct = Math.round((correctCount / quizData.length) * 100);
+  document.getElementById('score').textContent = pct + '%';
+  document.getElementById('score-text').textContent = tr.scoreText.replace('{correct}', correctCount).replace('{total}', quizData.length);
+  document.querySelector('.progress-fill').style.width = '100%';
+}
+
+function restart() {
+  currentQ = 0; correctCount = 0; answered = false;
+  document.getElementById('results').classList.remove('active');
+  document.querySelectorAll('.question').forEach((q, i) => {
+    q.classList.toggle('active', i === 0);
+    q.querySelectorAll('.option').forEach(o => o.classList.remove('selected', 'correct', 'incorrect', 'disabled', 'show-correct'));
+    q.querySelectorAll('.option-feedback').forEach(f => {
+      f.classList.add('hidden');
+      f.classList.remove('correct-feedback', 'incorrect-feedback');
+    });
+    const btn = q.querySelector('.next-btn');
+    btn.classList.add('hidden');
+    btn.textContent = tr.next;
+  });
+  updateProgress();
+}
+
+init();
+</script>
+</body>
+</html>
